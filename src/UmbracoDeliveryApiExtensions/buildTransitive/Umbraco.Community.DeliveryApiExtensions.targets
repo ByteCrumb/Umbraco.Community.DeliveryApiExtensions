@@ -1,0 +1,3 @@
+<Project>
+  <Import Project="..\buildMultiTargeting\Umbraco.Community.DeliveryApiExtensions.targets" Condition="Exists('$(MSBuildThisFileDirectory)..\buildMultiTargeting\Umbraco.Community.DeliveryApiExtensions.targets')" />
+</Project>
