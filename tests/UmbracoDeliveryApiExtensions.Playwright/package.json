@@ -14,7 +14,7 @@
   "keywords": [],
   "author": "",
   "dependencies": {
-    "@umbraco-cms/acceptance-test-helpers": "^18.3.2",
+    "@umbraco-cms/acceptance-test-helpers": "^19.0.0",
     "dotenv": "^17.4.2"
   },
   "devDependencies": {
