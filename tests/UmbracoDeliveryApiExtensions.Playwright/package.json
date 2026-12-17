@@ -15,7 +15,7 @@
   "author": "",
   "dependencies": {
     "@umbraco-cms/acceptance-test-helpers": "^19.0.0",
-    "dotenv": "^17.4.2"
+    "dotenv": "^18.0.10"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",
