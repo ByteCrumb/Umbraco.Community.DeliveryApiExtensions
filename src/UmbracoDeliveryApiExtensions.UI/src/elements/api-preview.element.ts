@@ -10,7 +10,6 @@ import { UMB_WORKSPACE_SPLIT_VIEW_CONTEXT } from '@umbraco-cms/backoffice/worksp
 import { UMB_MEDIA_WORKSPACE_CONTEXT } from '@umbraco-cms/backoffice/media';
 import { PublishableVariantStateModel } from '@umbraco-cms/backoffice/external/backend-api';
 import { API_PREVIEW_CONTEXT, ApiPreviewContentType, ApiPreviewContext } from '../contexts/api-preview.context';
-import { UMB_PROPERTY_DATASET_CONTEXT } from '@umbraco-cms/backoffice/property';
 import { UmbRequestReloadChildrenOfEntityEvent, UmbRequestReloadStructureForEntityEvent } from '@umbraco-cms/backoffice/entity-action';
 import { UMB_ACTION_EVENT_CONTEXT } from '@umbraco-cms/backoffice/action';
 import { ApiPreviewContentChangedEvent } from '../events/api-preview-content-changed';
@@ -51,12 +50,6 @@ export default class ApiPreviewElement extends UmbElementMixin(KebabCaseAttribut
   constructor(){
     super();
     this.provideContext(API_PREVIEW_CONTEXT, this.#apiPreviewContext);
-
-    this.consumeContext(UMB_PROPERTY_DATASET_CONTEXT, (instance) => {
-      const currentVariant = instance?.getVariantId();
-      this.#apiPreviewContext?.setCulture(currentVariant?.culture ?? undefined);
-      this.#apiPreviewContext?.setSegment(currentVariant?.segment ?? undefined);
-    });
 
     this.consumeContext(UMB_WORKSPACE_SPLIT_VIEW_CONTEXT, (context) => {
       this.observe(context?.variantId, (variantId) => {
