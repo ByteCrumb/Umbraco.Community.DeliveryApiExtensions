@@ -1,8 +1,6 @@
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
 using Umbraco.Cms.Core.DependencyInjection;
 using Umbraco.Community.DeliveryApiExtensions.Configuration.Options;
-using Umbraco.Extensions;
 
 namespace Umbraco.Community.DeliveryApiExtensions.Configuration;
 

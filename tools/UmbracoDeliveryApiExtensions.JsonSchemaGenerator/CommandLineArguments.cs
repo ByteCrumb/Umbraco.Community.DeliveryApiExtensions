@@ -1,6 +1,7 @@
 using CommandLine;
 
 namespace UmbracoDeliveryApiExtensions.JsonSchemaGenerator;
+
 internal sealed class CommandLineArguments
 {
     [Option('i', "inputFile", Required = true)]
