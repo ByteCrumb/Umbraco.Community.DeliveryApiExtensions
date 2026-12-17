@@ -5,11 +5,11 @@ import {
 import {customElement, state} from 'lit/decorators.js';
 
 import {KebabCaseAttributesMixin} from '../mixins/kebab-case-attributes.mixin';
-import { UMB_DOCUMENT_WORKSPACE_CONTEXT } from '@umbraco-cms/backoffice/document';
+import { UMB_DOCUMENT_WORKSPACE_CONTEXT, type UmbDocumentVariantModel } from '@umbraco-cms/backoffice/document';
+import { UMB_WORKSPACE_SPLIT_VIEW_CONTEXT } from '@umbraco-cms/backoffice/workspace';
 import { UMB_MEDIA_WORKSPACE_CONTEXT } from '@umbraco-cms/backoffice/media';
 import { PublishableVariantStateModel } from '@umbraco-cms/backoffice/external/backend-api';
 import { API_PREVIEW_CONTEXT, ApiPreviewContentType, ApiPreviewContext } from '../contexts/api-preview.context';
-import { UMB_PROPERTY_DATASET_CONTEXT } from '@umbraco-cms/backoffice/property';
 import { UmbRequestReloadChildrenOfEntityEvent, UmbRequestReloadStructureForEntityEvent } from '@umbraco-cms/backoffice/entity-action';
 import { UMB_ACTION_EVENT_CONTEXT } from '@umbraco-cms/backoffice/action';
 import { ApiPreviewContentChangedEvent } from '../events/api-preview-content-changed';
@@ -39,6 +39,8 @@ export default class ApiPreviewElement extends UmbElementMixin(KebabCaseAttribut
 
   #apiPreviewContext = new ApiPreviewContext(this);
 
+  #documentVariants?: Array<UmbDocumentVariantModel>;
+
   @state()
   private _hasPreview = false;
 
@@ -49,10 +51,18 @@ export default class ApiPreviewElement extends UmbElementMixin(KebabCaseAttribut
     super();
     this.provideContext(API_PREVIEW_CONTEXT, this.#apiPreviewContext);
 
-    this.consumeContext(UMB_PROPERTY_DATASET_CONTEXT, (instance) => {
-      const currentVariant = instance?.getVariantId();
-      this.#apiPreviewContext?.setCulture(currentVariant?.culture ?? undefined);
-      this.#apiPreviewContext?.setSegment(currentVariant?.segment ?? undefined);
+    this.consumeContext(UMB_WORKSPACE_SPLIT_VIEW_CONTEXT, (context) => {
+      this.observe(context?.variantId, (variantId) => {
+        if (!variantId) return;
+        const culture = variantId.culture ?? undefined;
+        const segment = variantId.segment ?? undefined;
+        if (culture === this.#apiPreviewContext.getCulture() && segment === this.#apiPreviewContext.getSegment()) return;
+
+        this.#apiPreviewContext.setCulture(culture);
+        this.#apiPreviewContext.setSegment(segment);
+        this.#updateDocumentState();
+        this.#onContentChanged();
+      }, '_observeSplitViewVariantId');
     });
 
     this.consumeContext(UMB_DOCUMENT_WORKSPACE_CONTEXT, (context) => {
@@ -67,12 +77,9 @@ export default class ApiPreviewElement extends UmbElementMixin(KebabCaseAttribut
         }
       );
 
-      this.observe(context.variants, (options) => {
-        const currentVariant = options.find((option) => option.culture === (this.#apiPreviewContext.getCulture() ?? null) && option.segment === (this.#apiPreviewContext.getSegment() ?? null));
-        const state = currentVariant?.state;
-
-        this._hasPreview = !!(state && state !== PublishableVariantStateModel.NOT_CREATED);
-        this._isPublished = state === PublishableVariantStateModel.PUBLISHED || state === PublishableVariantStateModel.PUBLISHED_PENDING_CHANGES;
+      this.observe(context.variants, (variants) => {
+        this.#documentVariants = variants;
+        this.#updateDocumentState();
 			});
     });
 
@@ -122,6 +129,16 @@ export default class ApiPreviewElement extends UmbElementMixin(KebabCaseAttribut
   #onContentChanged = () => {
 		this.#apiPreviewContext.dispatchEvent(new ApiPreviewContentChangedEvent());
 	};
+
+  #updateDocumentState() {
+    if (!this.#documentVariants) return;
+
+    const currentVariant = this.#documentVariants.find((variant) => variant.culture === (this.#apiPreviewContext.getCulture() ?? null));
+    const state = currentVariant?.state;
+
+    this._hasPreview = !!(state && state !== PublishableVariantStateModel.NOT_CREATED);
+    this._isPublished = state === PublishableVariantStateModel.PUBLISHED || state === PublishableVariantStateModel.PUBLISHED_PENDING_CHANGES;
+  }
 
   render() {
     return html`
