@@ -14,7 +14,7 @@
     "@lit/context": "^1.1.6",
     "@lit/task": "^1.0.3",
     "@r2wc/react-to-web-component": "^2.1.1",
-    "@uiw/react-json-view": "2.0.0-alpha.32",
+    "@uiw/react-json-view": "2.0.0-alpha.46",
     "lit": "^3.3.3",
     "preact": "^11.3.0"
   },
